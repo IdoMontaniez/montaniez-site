@@ -278,7 +278,10 @@ section{position:relative}
 
 /* logos */
 .logos{border-block:1px solid var(--line);overflow:hidden;padding-block:26px;display:flex;white-space:nowrap}
-.logos div{display:flex;gap:64px;padding-inline-end:64px;animation:roll 34s linear infinite;flex-shrink:0}
+.logos{--lh:clamp(40px,5vw,62px)}
+.logos div{display:flex;align-items:center;gap:clamp(44px,6vw,88px);padding-inline-end:clamp(44px,6vw,88px);animation:roll 38s linear infinite;flex-shrink:0}
+.logos img{display:block;width:auto;height:calc(var(--lh)*var(--k,1));opacity:.92}
+.logos img.mono-w{filter:brightness(0) invert(1)}
 .logos span{font-family:var(--display);text-transform:uppercase;font-size:clamp(20px,2.4vw,34px);color:var(--mute);letter-spacing:.03em}
 @keyframes roll{to{transform:translateX(-100%)}}
 
@@ -660,7 +663,14 @@ const XP = [
   {when:"",     role:"Executive Producer, Influencer Partnerships", org:"ONG Media",
    what:"<b>10+ brand campaigns</b>."}
 ];
-const LOGOS = ["Middle East 24","Visegrád 24","Tel Aviv-Yafo Municipality","Nas Daily","Tel Aviv University","HivePT"];
+const LOGOS = [
+  {n:"Middle East 24", src:"media/logo-me24.png", k:1.25},
+  {n:"Visegrád 24", src:"media/logo-visegrad.png", k:.5},
+  {n:"TeenAviv", src:"media/teenaviv.svg", k:1.5},
+  {n:"Tel Aviv-Yafo Municipality", src:"media/logo-tlv.svg", k:1.3},
+  {n:"Nas Daily", src:"media/logo-nasdaily.svg", k:.5},
+  {n:"Tel Aviv University", src:"media/logo-tau.svg", k:1, c:"mono-w"}
+];
 /* ===================================================================== */
 
 const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
@@ -732,7 +742,7 @@ addEventListener('keydown',e=>{e.key==='Escape'&&(closeLb(),toggleMenu(false))})
 
 /* ---------- build: experience, logos, bio words ---------- */
 $('#xp').innerHTML=XP.map((x,i)=>`<article class="xp-row" data-r style="--d:${i*.05}s"><span class="when mono">${x.when||'&nbsp;'}</span><div><h3>${x.role}</h3><p class="org">${x.org}</p></div><p class="what">${x.what}</p></article>`).join('');
-const lg=`<div>${LOGOS.map(l=>`<span>${l}</span>`).join('')}</div>`; $('#logos').innerHTML=lg+lg+lg;
+const lgr=h=>`<div${h?' aria-hidden="true"':''}>${LOGOS.map(l=>`<img src="${l.src}" alt="${h?'':l.n}" class="${l.c||''}" style="--k:${l.k}">`).join('')}</div>`; $('#logos').innerHTML=lgr(0)+lgr(1)+lgr(1);
 const bio=$('#bio'); bio.innerHTML=bio.textContent.split(' ').map(w=>`<span class="w">${w}</span>`).join(' ');
 const words=$$('.w',bio);
 
