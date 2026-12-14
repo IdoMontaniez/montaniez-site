@@ -82,7 +82,7 @@ section{position:relative}
 .hero{height:100svh;min-height:600px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
 .hero-media{position:absolute;inset:0}
 .hero-media canvas,.hero-media video{width:100%;height:100%;object-fit:cover}
-.hero-media video{opacity:.5;filter:saturate(.85)}
+.hero-media video{opacity:.34;filter:saturate(.8)}
 .hero-media::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 30%,rgba(9,9,10,.85) 100%),linear-gradient(to top,var(--bg) 2%,transparent 42%)}
 .hud{position:absolute;inset:86px var(--pad) auto var(--pad);display:flex;justify-content:space-between;color:var(--mute);z-index:2}
 .hud b{font-weight:500;color:var(--ink)}
@@ -125,18 +125,20 @@ section{position:relative}
 .head h2 em{font-family:var(--serif);font-style:italic;text-transform:none;color:var(--rec);font-size:.62em;letter-spacing:-.01em}
 .slate{color:var(--mute);display:flex;gap:18px}
 .pad{padding-block:clamp(80px,13vw,190px)}
-.brands{display:grid;gap:clamp(48px,8vw,110px)}
-.brand{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:clamp(24px,6vw,90px);align-items:center}
-.brand.flip{grid-template-columns:1fr minmax(220px,340px)}
-.brand.flip .brand-vid{order:2}
-.brand-vid{aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#111;border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px rgba(0,0,0,.55)}
-.brand-vid video{width:100%;height:100%;object-fit:cover;display:block}
-.brand-logo{width:min(440px,100%);height:auto;border-radius:12px;mix-blend-mode:screen;margin-bottom:18px;display:block}
-.brand-word{font-family:Anton,sans-serif;font-size:clamp(44px,7vw,92px);line-height:.9;color:#ffd21f;letter-spacing:.01em;margin-bottom:18px}
-.brand-txt h3{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(26px,3.2vw,40px);line-height:1.1;margin:0 0 14px}
-.brand-txt h3 span{color:var(--rec)}
-.brand-txt p{max-width:46ch;opacity:.75;margin:0 0 26px;line-height:1.55}
-@media (max-width:760px){.brand,.brand.flip{grid-template-columns:1fr}.brand.flip .brand-vid{order:0}.brand-vid{max-width:300px;margin-inline:auto;width:100%}.brand-txt{text-align:center}.brand-logo{margin-inline:auto}.brand-txt p{margin-inline:auto}}
+.brands{display:grid;gap:clamp(20px,3vw,36px)}
+.brands .brand{display:grid;grid-template-columns:1fr auto;gap:clamp(28px,6vw,90px);align-items:center;font:inherit;letter-spacing:0;text-transform:none;background:#111113;border:1px solid var(--line);border-radius:24px;padding:clamp(22px,4.5vw,64px)}
+.brand-logos{display:flex;align-items:center;flex-wrap:wrap;gap:clamp(18px,3vw,40px);margin-bottom:clamp(20px,3vw,34px)}
+.brand-logos img{display:block;width:auto;max-width:100%}
+.lg-me{height:clamp(60px,8vw,104px)}.lg-vg{height:clamp(22px,3vw,38px)}.lg-ta{height:clamp(96px,13vw,170px)}
+.brand-txt p{max-width:40ch;color:var(--mute);margin:0 0 26px;line-height:1.55;font-size:clamp(16px,1.5vw,19px)}
+.player{margin:0;width:clamp(200px,24vw,290px)}
+.player .screen{aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#000;border:6px solid #1d1d20;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 30px 70px rgba(0,0,0,.6)}
+.player video{width:100%;height:100%;object-fit:cover;display:block}
+.player figcaption{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;color:var(--mute)}
+.player figcaption i{width:7px;height:7px;border-radius:50%;background:var(--rec)}
+.thumb .play{position:absolute;inset-inline-start:14px;bottom:14px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);z-index:2}
+.thumb .play::after{content:"";position:absolute;left:17px;top:13px;border-left:14px solid #fff;border-block:9px solid transparent}
+@media(max-width:760px){.brands .brand{grid-template-columns:1fr;justify-items:center;text-align:center}.brand-logos{justify-content:center}.brand-txt p{margin-inline:auto}.player{width:min(260px,78%)}}
 
 /* numbers */
 .nums{border-block:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}
@@ -415,11 +417,6 @@ footer{border-top:1px solid var(--line);padding:26px var(--pad);display:flex;jus
 <section class="hero" data-clip="Intro">
   <div class="hero-media" id="heroMedia"><canvas id="reel" aria-hidden="true"></canvas><img class="hero-me" src="ido-neon.jpg" alt="" onerror="this.remove()"></div>
   <i class="corner a"></i><i class="corner b"></i>
-  <div class="hud mono" aria-hidden="true">
-    <span><b>TLV</b> 32.08°N 34.78°E</span>
-    <span class="hide-s">4K · 25p · S-Log3</span>
-    <span class="avail"><i></i><b>Available for projects</b></span>
-  </div>
   <div class="hero-inner" id="heroInner">
     <h1 class="name" aria-label="Ido Montaniez">
       <span class="row"><span data-split>Ido</span><span class="tag">Creative Director. Filmmaker. Content Creator.</span></span>
@@ -455,25 +452,23 @@ footer{border-top:1px solid var(--line);padding:26px var(--pad);display:flex;jus
 
 <!-- BRANDS -->
 <section class="pad wrap" id="brands" data-clip="Brands" style="padding-top:0">
-  <div class="head"><h2 data-r>Videos I <em>worked on</em></h2><div class="slate mono" data-r><span>Two channels, two showreels</span></div></div>
+  <div class="head"><h2 data-r>Channels I <em>work with</em></h2></div>
   <div class="brands">
     <article class="brand" data-r>
-      <div class="brand-vid"><video src="media/reel-me.mp4" poster="media/reel-me.jpg" muted loop playsinline preload="none" data-auto></video></div>
       <div class="brand-txt">
-        <img class="brand-logo" src="media/me24-visegrad.jpg" alt="Middle East 24 and Visegrad 24" onerror="this.remove()">
-        <h3>Middle East 24 <span>/</span> Visegrad 24</h3>
-        <p>Video essays, shorts, promos and motion graphics for a news channel that reaches tens of millions of views a month.</p>
-        <a class="btn" href="#contact" data-pick="Editing" data-mag>I want this for my channel</a>
+        <div class="brand-logos"><img class="lg-me" src="media/logo-me24.png" alt="Middle East 24"><img class="lg-vg" src="media/logo-visegrad.png" alt="Visegrad 24"></div>
+        <p>Video essays, shorts and motion graphics for a news channel with tens of millions of views a month.</p>
+        <a class="btn fill" href="#contact" data-pick="Editing" data-mag>Get this for my channel</a>
       </div>
+      <figure class="player"><div class="screen"><video src="media/reel-me.mp4" poster="media/reel-me.jpg" muted loop playsinline preload="none" data-auto></video></div><figcaption class="mono"><i></i>Showreel · 34 sec</figcaption></figure>
     </article>
-    <article class="brand flip" data-r>
-      <div class="brand-vid"><video src="media/reel-ta.mp4" poster="media/reel-ta.jpg" muted loop playsinline preload="none" data-auto></video></div>
+    <article class="brand" data-r>
       <div class="brand-txt">
-        <div class="brand-word">TEENAVIV</div>
-        <h3>TeenAviv <span>/</span> Tel Aviv-Yafo youth</h3>
-        <p>I host, shoot and edit: launches, street interviews, event films and social clips for the city's youth channel.</p>
-        <a class="btn" href="#contact" data-pick="Social content" data-mag>I want this for my brand</a>
+        <div class="brand-logos"><img class="lg-ta" src="media/teenaviv.svg" alt="TeenAviv"></div>
+        <p>I host, shoot and edit launches, interviews and event films for Tel Aviv-Yafo's youth channel.</p>
+        <a class="btn fill" href="#contact" data-pick="Social content" data-mag>Get this for my brand</a>
       </div>
+      <figure class="player"><div class="screen"><video src="media/reel-ta.mp4" poster="media/reel-ta.jpg" muted loop playsinline preload="none" data-auto></video></div><figcaption class="mono"><i></i>Showreel · 26 sec</figcaption></figure>
     </article>
   </div>
 </section>
@@ -646,15 +641,7 @@ const WORK = [
   {title:"$8 billion vs $900 billion", client:"Middle East 24", cat:"short", result:"A few seconds from an IRAN:X short.", url:"media/me-budget.mp4", poster:"media/me-budget.jpg", preview:"media/me-budget.mp4", hue:215, size:"tall", vertical:true},
   {title:"Three lines", client:"Middle East 24", cat:"short", result:"A few seconds from an IRAN:X short.", url:"media/me-lines.mp4", poster:"media/me-lines.jpg", preview:"media/me-lines.mp4", hue:225, size:"tall", vertical:true},
   {title:"Hanukkah at Habima Square", client:"TeenAviv", cat:"short", result:"A few seconds from a TeenAviv event film.", url:"media/hanukkah.mp4", poster:"media/hanukkah.jpg", preview:"media/hanukkah.mp4", hue:36, size:"wide"},
-  {title:"From above", client:"Instagram", cat:"drone", result:"Drone footage I filmed and edited myself.", url:"https://www.instagram.com/p/Dg5DPx_ItAZ/", hue:190},
-  {title:"Who Came to Burn the Cities?", client:"Middle East 24", cat:"long", result:"IRAN:X, episode 1. Video essay, edited by me.", url:"https://www.youtube.com/watch?v=vfqIqlemdJM", poster:YT("vfqIqlemdJM"), hue:28, size:"wide"},
-  {title:"From above, again", client:"Instagram", cat:"drone", result:"Drone footage I filmed and edited myself.", url:"https://www.instagram.com/p/Dcv0ZeTM9H4/", hue:215},
-  {title:"On camera", client:"Instagram", cat:"short", result:"In front of the lens, and in the edit.", url:"https://www.instagram.com/p/DgZ4THzRc0-/", hue:320},
-  {title:"Reel 01", client:"Instagram", cat:"short", result:"Short form I'm proud of.", url:"https://www.instagram.com/p/De9tNzysMBp/", hue:42},
-  {title:"Reel 02", client:"Instagram", cat:"short", result:"Short form I'm proud of.", url:"https://www.instagram.com/p/Dg7qfgDuDOL/", hue:260},
-  {title:"Reel 03", client:"Instagram", cat:"short", result:"Short form I'm proud of.", url:"https://www.instagram.com/p/Dg5nYwXuCIK/", hue:95},
-  {title:"Reel 04", client:"Instagram", cat:"short", result:"Short form I'm proud of.", url:"https://www.instagram.com/p/Dba0A0CMxaf/", hue:350},
-  {title:"Reel 05", client:"Instagram", cat:"short", result:"Short form I'm proud of.", url:"https://www.instagram.com/p/Daat5XCs6Xy/", hue:170}
+  {title:"Who Came to Burn the Cities?", client:"Middle East 24", cat:"long", result:"IRAN:X, episode 1. Video essay, edited by me.", url:"https://www.youtube.com/watch?v=vfqIqlemdJM", poster:YT("vfqIqlemdJM"), hue:28}
 ];
 const CATS = {all:"All", short:"Short form", long:"Long form", drone:"Drone", campaign:"Campaigns"};
 
@@ -699,10 +686,10 @@ WORK.forEach((w,i)=>{
       <div class="poster"></div>
       ${w.poster?`<img src="${w.poster}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="big">${String(i+1).padStart(2,'0')}</span>`}
       ${w.preview?`<video muted loop playsinline preload="none" src="${w.preview}"></video>`:''}
-      <div class="meta mono"><span>${CATS[w.cat]}</span><span>${w.url?'▶ Play':'Placeholder'}</span></div>
+      <span class="play" aria-hidden="true"></span>
       <i class="scrub"></i><i class="prog"></i>
     </div>
-    <div class="info"><div><h3>${w.title}</h3><p>${w.result}</p></div><span class="cl mono">${w.client}</span></div>`;
+    <div class="info"><div><h3>${w.title}</h3><p>${w.client} · ${CATS[w.cat]}</p></div></div>`;
   grid.appendChild(b);
 });
 filters.addEventListener('click',e=>{
