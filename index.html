@@ -144,6 +144,13 @@ section{position:relative}
 .brand-logos{display:flex;align-items:center;flex-wrap:wrap;gap:clamp(18px,3vw,40px);margin-bottom:clamp(20px,3vw,34px)}
 .brand-logos img{display:block;width:auto;max-width:100%}
 .lg-me{height:clamp(60px,8vw,104px)}.lg-vg{height:clamp(22px,3vw,38px)}.lg-ta{height:clamp(96px,13vw,170px)}.lg-bm{height:clamp(64px,9vw,118px)}
+.bm-vids{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:clamp(260px,36vw,460px)}
+.bm-vids button{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;padding:0;cursor:pointer}
+.bm-vids button:first-child{grid-column:span 2}
+.bm-vids img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--ease)}
+.bm-vids button:hover img,.bm-vids button:focus-visible img{transform:scale(1.06)}
+.bm-vids .pl{position:absolute;left:10px;bottom:10px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--rec);color:#fff;padding-left:2px}
+@media(max-width:760px){.bm-vids{width:100%}}
 .brand-txt p{max-width:40ch;color:var(--mute);margin:0 0 26px;line-height:1.55;font-size:clamp(16px,1.5vw,19px)}
 .player{margin:0;width:clamp(200px,24vw,290px)}
 .player .screen{aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#000;border:6px solid #1d1d20;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 30px 70px rgba(0,0,0,.6)}
@@ -493,6 +500,7 @@ footer{border-top:1px solid var(--line);padding:26px var(--pad);display:flex;jus
         <p>I produced video series for Nas Daily's Middle East channel, with 40M+ views.</p>
         <a class="btn fill" href="#contact" data-pick="Social content" data-mag>Get this for my channel</a>
       </div>
+      <div class="bm-vids" id="bmVids"></div>
     </article>
   </div>
 </section>
@@ -667,6 +675,12 @@ const WORK = [
   {title:"Hanukkah at Habima Square", client:"TeenAviv", cat:"short", result:"A few seconds from a TeenAviv event film.", url:"media/hanukkah.mp4", poster:"media/hanukkah.jpg", preview:"media/hanukkah.mp4", hue:36, size:"wide"},
   {title:"Who Came to Burn the Cities?", client:"Middle East 24", cat:"long", result:"IRAN:X, episode 1. Video essay, edited by me.", url:"https://www.youtube.com/watch?v=vfqIqlemdJM", poster:YT("vfqIqlemdJM"), hue:28}
 ];
+/* Builders of the Middle East card: videos that open in the player. */
+const BUILDERS = [
+  {title:"First Arab drag queen?!", client:"Builders of the Middle East", cat:"long", result:"Produced by me for Builders of the Middle East.", url:"https://www.youtube.com/watch?v=Emobjo2Ho2E", poster:"media/bm-1.jpg"},
+  {title:"Hamas killed his parents, but he became a peacemaker", client:"Builders of the Middle East", cat:"long", result:"Produced by me for Builders of the Middle East.", url:"https://www.youtube.com/watch?v=zp0lamldQZY", poster:"media/bm-2.jpg"},
+  {title:"The Key Keeper", client:"Builders of the Middle East", cat:"short", result:"Produced by me for Builders of the Middle East.", url:"https://www.youtube.com/shorts/4tx2KOFtyFk", poster:"media/bm-3.jpg", vertical:true}
+];
 const CATS = {all:"All", short:"Short form", long:"Long form", drone:"Drone", campaign:"Campaigns"};
 
 /* `when` is the spot for dates. Leave "" to hide it until confirmed. */
@@ -749,8 +763,8 @@ function embed(u){
   const site=/instagram/.test(u)?'Instagram':/tiktok/.test(u)?'TikTok':'the web';
   return `<div class="lb-slate"><b>Watch on ${site}</b><p>This one opens in a new tab.</p><a class="btn fill" href="${u}" target="_blank" rel="noopener"><i class="tri"></i>Open video</a></div>`;
 }
-function openLb(i){
-  const w=WORK[i]; lastFocus=document.activeElement;
+function openLb(i,w=WORK[i]){
+  lastFocus=document.activeElement;
   lbP.innerHTML=w.url?embed(w.url):`<div class="lb-slate"><p class="mono">Scene ${String(i+1).padStart(2,'0')} · Take 1</p><b>Video coming soon</b><p>This tile is a placeholder. The film goes here.</p></div>`;
   lbP.classList.toggle('portrait',/instagram|tiktok/.test(w.url||'')||!!w.vertical);
   const L=$('#lbL'); L.hidden=!w.url||/^media\//.test(w.url); L.href=w.url||'#';
@@ -759,6 +773,8 @@ function openLb(i){
 }
 function closeLb(){lb.classList.remove('open'); lbP.innerHTML=''; document.body.style.overflow=''; lastFocus&&lastFocus.focus()}
 grid.addEventListener('click',e=>{const t=e.target.closest('.tile'); t&&openLb(+t.dataset.i)});
+$('#bmVids').innerHTML=BUILDERS.map((b,i)=>`<button type="button" data-b="${i}" aria-label="Play: ${b.title}"><img src="${b.poster}" alt="" loading="lazy"><span class="pl"><i class="tri"></i></span></button>`).join('');
+$('#bmVids').addEventListener('click',e=>{const t=e.target.closest('button'); t&&openLb(0,BUILDERS[+t.dataset.b])});
 $('#lbX').onclick=closeLb; lb.addEventListener('click',e=>{e.target===lb&&closeLb()});
 addEventListener('keydown',e=>{e.key==='Escape'&&(closeLb(),toggleMenu(false))});
 
