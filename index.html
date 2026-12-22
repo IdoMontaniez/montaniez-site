@@ -425,14 +425,14 @@ footer{border-top:1px solid var(--line);padding:26px var(--pad);display:flex;jus
 <header class="bar" id="bar">
   <a class="brand" href="#top">Ido Montaniez<i>.</i></a>
   <nav class="nav" aria-label="Main">
-    <a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a><a href="#contact">Contact</a>
+    <a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a><a href="/blog/">Blog</a><a href="#contact">Contact</a>
   </nav>
   <div class="tc mono"><span class="dot"></span><span class="t">REC</span><span id="tc" class="t2">00:00:00:00</span>
     <a class="hire" href="#contact">Hire me</a>
     <button class="menu-btn mono" id="menuBtn" aria-expanded="false" aria-controls="sheet">Menu</button></div>
 </header>
 <div class="sheet" id="sheet">
-  <a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a><a href="#contact" style="color:var(--rec)">Hire me</a>
+  <a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a><a href="/blog/">Blog</a><a href="#contact" style="color:var(--rec)">Hire me</a>
 </div>
 
 <main id="top">
@@ -640,7 +640,7 @@ footer{border-top:1px solid var(--line);padding:26px var(--pad);display:flex;jus
 </main>
 
 <footer class="mono">
-  <span>© <span id="yr"></span> Ido Montaniez · Remote, worldwide</span>
+  <span>© <span id="yr"></span> Ido Montaniez · Remote, worldwide · <a href="/blog/">Blog</a></span>
   <span>M.F.A. and B.A. in Digital Media, Tel Aviv University</span>
 </footer>
 
@@ -822,7 +822,7 @@ track.addEventListener('pointerup',()=>drag=false); track.addEventListener('poin
 
 /* ---------- scroll engine ---------- */
 const bar=$('#bar'), heroInner=$('#heroInner'), marq=$('#marq'), stage=$('#stage'), proc=$('#process'), stepN=$('#stepN');
-const stepBars=$$('.steps button'), navLinks=$$('.nav a');
+const stepBars=$$('.steps button'), navLinks=$$('.nav a[href^="#"]');
 /* Direct / Shoot / Edit plays by itself while it is on screen; tap a step to jump */
 let st=0, spT=0, procOn=false, lastT=0; const DUR=3600;
 function setStep(n){st=n; spT=0; stage.dataset.step=n; stepN.textContent='0'+(n+1);
