@@ -1,0 +1,33 @@
+# Publishes blog posts on their date. Posts live in _blog/posts; a post with a future date waits.
+name: Publish scheduled posts
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["_blog/**", ".github/workflows/publish-blog.yml"]
+permissions:
+  contents: write
+  pages: write
+concurrency: publish-blog
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - run: node _blog/build.js
+      - name: Commit and deploy if something is due
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add blog sitemap.xml
+          if git diff --cached --quiet; then echo "Nothing due today."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish scheduled blog posts"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

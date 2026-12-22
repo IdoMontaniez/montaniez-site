@@ -1,5 +1,7 @@
 /* Builds /blog/ from _blog/posts/*.md. Run from the repo root: node _blog/build.js
    No packages needed. Cover images need ffmpeg on the PATH and are only made when missing.
+   A post with a future `date` waits: it is left out until that day (Israel time). Test the whole queue
+   with: BLOG_TODAY=2099-01-01 node _blog/build.js  (then rebuild normally before committing).
    Folders starting with "_" are not published by GitHub Pages. */
 const fs=require("fs"),path=require("path"),{execFileSync}=require("child_process");
 const ROOT=path.join(__dirname,".."),SITE="https://montaniez.com",NAME="Ido Montaniez";
@@ -30,7 +32,8 @@ function md(src){
 }
 
 /* ---------- read and check posts ---------- */
-const posts=fs.readdirSync(path.join(__dirname,"posts")).filter(f=>f.endsWith(".md")).map(f=>{
+const TODAY=process.env.BLOG_TODAY||new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jerusalem"}).format(new Date());
+const all=fs.readdirSync(path.join(__dirname,"posts")).filter(f=>f.endsWith(".md")).map(f=>{
   const raw=fs.readFileSync(path.join(__dirname,"posts",f),"utf8").replace(/\r/g,""),m=raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if(!m)throw new Error(f+": missing front matter");
   const p={slug:f.replace(/\.md$/,"")};m[1].split("\n").forEach(l=>{const k=l.indexOf(":");p[l.slice(0,k).trim()]=l.slice(k+1).trim()});
@@ -42,6 +45,8 @@ const posts=fs.readdirSync(path.join(__dirname,"posts")).filter(f=>f.endsWith(".
   p.url=`/blog/${p.slug}/`;p.cover=`/media/blog/${p.slug}.jpg`;p.related=(p.related||"").split(",").map(s=>s.trim()).filter(Boolean);
   return p;
 }).sort((a,b)=>b.date.localeCompare(a.date)||(+a.order||99)-(+b.order||99)||a.slug.localeCompare(b.slug));
+const posts=all.filter(p=>p.date<=TODAY),queue=all.filter(p=>p.date>TODAY);
+const known=new Set(all.map(p=>p.slug));
 const bySlug=Object.fromEntries(posts.map(p=>[p.slug,p]));
 
 /* ---------- cover images ---------- */
@@ -57,7 +62,9 @@ function cover(p){
     `drawtext=fontfile='${F}':text='IDO MONTANIEZ':fontcolor=0xf2efe9:fontsize=30:x=72:y=52`,`drawtext=fontfile='${F}':text='MONTANIEZ.COM/BLOG':fontcolor=0xff3d1f:fontsize=26:x=72:y=556`].join(",");
   execFileSync("ffmpeg",["-y","-v","error","-f","lavfi","-i","color=0x0d0d0f:s=1200x630","-vf",v,"-frames:v","1","-q:v","3",out],{stdio:"inherit"});
 }
-posts.forEach(cover);
+all.forEach(cover);
+/* a waiting post must not leave a page behind, for example after testing the queue */
+queue.forEach(p=>fs.rmSync(path.join(ROOT,"blog",p.slug),{recursive:true,force:true}));
 
 /* ---------- pages ---------- */
 const ICON=fs.readFileSync(path.join(ROOT,"index.html"),"utf8").match(/<link rel="icon"[^>]*>/)[0];
@@ -109,8 +116,8 @@ const row=(p,h)=>`<li><a href="${p.url}"><span class="mono">${esc(p.topic)}</spa
 const cta=`<aside class="cta"><h2>Need an editor? <em>Let's make it.</em></h2><p>I edit, shoot and direct video for brands, newsrooms and creators, remotely and worldwide.</p><div class="btns"><a class="btn fill" href="/#contact">Start a project</a><a class="btn" href="/#work">Watch my work</a></div></aside>`;
 
 for(const p of posts){
-  for(const r of p.related)if(!bySlug[r])throw new Error(`${p.slug}: related post "${r}" does not exist`);
-  const rel=[...p.related.map(r=>bySlug[r]),...posts.filter(x=>x!==p&&!p.related.includes(x.slug))].slice(0,3);
+  for(const r of p.related)if(!known.has(r))throw new Error(`${p.slug}: related post "${r}" does not exist`);
+  const rel=[...p.related.map(r=>bySlug[r]).filter(Boolean),...posts.filter(x=>x!==p&&!p.related.includes(x.slug))].slice(0,3);
   const toc=[...p.html.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)];
   write(`blog/${p.slug}/index.html`,page({title:p.seo,desc:p.description,url:p.url,img:p.cover,type:"article",
     extra:`<meta property="article:published_time" content="${p.date}">\n<meta property="article:modified_time" content="${p.updated}">\n`,
@@ -162,4 +169,5 @@ for(const f of["blog/index.html",...posts.map(p=>`blog/${p.slug}/index.html`)]){
 }
 if(bad)process.exit(1);
 console.log(`Built ${posts.length} posts, index, feed and sitemap. Internal links OK.`);
-posts.forEach(p=>console.log(` ${p.date} ${p.slug} (${p.words} words)`));
+console.log(`Waiting: ${queue.length}${queue.length?`, from ${queue[queue.length-1].date} to ${queue[0].date}`:""}`);
+if(process.argv.includes("--list"))all.forEach(p=>console.log(` ${p.date} ${p.slug} (${p.words} words)`));
